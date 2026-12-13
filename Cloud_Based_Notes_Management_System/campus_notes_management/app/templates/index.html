@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Explore notes{% endblock %}
+{% block content %}
+{% if not g.user %}
+<section class="hero landing-hero">
+  <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> YOUR CAMPUS, ONE KNOWLEDGE SPACE</div><h1>Good notes.<br><span>Better learning.</span></h1><p>A shared campus library for lecture notes, study material and learning resources. Find what you need, contribute what you know, and make learning easier for everyone.</p>
+    <div class="hero-actions"><a class="button primary" href="{{ url_for('register') }}">Get started <span>→</span></a><a class="button secondary" href="{{ url_for('login') }}">Sign in</a></div>
+    <div class="hero-proof"><span class="proof-icon">✓</span> Organised by subject, department and semester</div>
+  </div>
+  <div class="hero-art"><div class="art-glow"></div><div class="paper paper-back"><i></i><i></i><i></i></div><div class="paper paper-front"><div class="paper-tag">STUDY NOTES</div><div class="paper-title">Your next<br>big idea starts here.</div><div class="paper-lines"><i></i><i></i><i></i><i></i></div><div class="paper-stamp">NN</div></div><div class="float-chip chip-top">✦ Shared knowledge</div><div class="float-chip chip-bottom">↗ Learn together</div></div>
+</section>
+<section class="landing-bottom"><div><strong>Find resources faster</strong><span>Search notes by topic and subject.</span></div><div><strong>Share what you know</strong><span>Upload material for classmates.</span></div><div><strong>Keep it organised</strong><span>Browse by department and semester.</span></div></section>
+{% else %}
+<section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> CAMPUS LIBRARY</div><h1>Explore <span>notes.</span></h1><p>Discover study material shared by your campus community.</p></div><a class="button primary" href="{{ url_for('upload_note') }}">＋ Share your notes</a></section>
+<section class="search-panel"><form method="get" action="{{ url_for('index') }}" class="filter-form">
+  <label class="search-field"><span>⌕</span><input type="search" name="q" value="{{ filters.q }}" placeholder="Search notes, subjects or keywords..."></label>
+  <input name="subject" value="{{ filters.subject }}" placeholder="Subject" aria-label="Subject">
+  <select name="department" aria-label="Department"><option value="">All departments</option>{% for d in ['Computer Science','Information Technology','Electronics','Electrical','Mechanical','Civil','Business','Other'] %}<option value="{{ d }}" {% if filters.department == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  <select name="semester" aria-label="Semester"><option value="">All semesters</option>{% for s in ['1','2','3','4','5','6','7','8'] %}<option value="{{ s }}" {% if filters.semester == s %}selected{% endif %}>Semester {{ s }}</option>{% endfor %}</select>
+  <button class="button primary filter-button" type="submit">Search</button>
+</form></section>
+<div class="section-row"><div><h2>Latest shared notes</h2><p>{{ notes|length }} resource{% if notes|length != 1 %}s{% endif %} found{% if filters.q or filters.subject or filters.department or filters.semester %} for your filters{% endif %}</p></div></div>
+{% if notes %}<section class="notes-grid">{% for note in notes %}<article class="note-card"><div class="note-card-top"><span class="file-icon {{ note.original_filename.rsplit('.',1)[-1]|lower }}">{{ note.original_filename.rsplit('.',1)[-1]|upper }}</span><span class="note-date">{{ note.created_at }}</span></div><h3>{{ note.title }}</h3><div class="subject-label">{{ note.subject }}</div><p class="note-description">{{ note.description or 'Study material shared with the campus community.' }}</p><div class="note-meta"><span>{{ note.department }} · Sem {{ note.semester }}</span><span>By {{ note.uploader_name }}</span></div><a class="download-link" href="{{ url_for('download_note', note_id=note.id) }}">Download resource <span>↓</span></a></article>{% endfor %}</section>
+{% else %}<section class="empty-state"><div class="empty-illustration">✎</div><h3>No notes found yet</h3><p>Try changing your search or be the first to share useful study material.</p><a class="button primary" href="{{ url_for('upload_note') }}">Upload the first note</a></section>{% endif %}
+{% endif %}
+{% endblock %}

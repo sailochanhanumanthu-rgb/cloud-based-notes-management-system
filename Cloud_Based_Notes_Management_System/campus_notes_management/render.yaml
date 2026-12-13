@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: campus-notes-management
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: waitress-serve --host=0.0.0.0 --port=$PORT app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/campus_notes.sqlite3
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+    disk:
+      name: campus-notes-data
+      mountPath: /var/data
+      sizeGB: 1
